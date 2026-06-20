@@ -1,0 +1,238 @@
+openapi: 3.0.3
+info:
+  title: Trading Excellence API
+  version: 1.0.0
+  description: Trading musobaqa platformasi uchun authentication API hujjatlari.
+paths:
+  /api/users/login/:
+    post:
+      operationId: users_login_create
+      summary: Login user
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            examples:
+              LoginWithEmail:
+                value:
+                  email_or_phone: ali@example.com
+                  password: StrongPass123
+                summary: Login with email
+              LoginWithPhone:
+                value:
+                  email_or_phone: '+998901234567'
+                  password: StrongPass123
+                summary: Login with phone
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+        '400':
+          description: Validation yoki login xatosi.
+  /api/users/logout/:
+    post:
+      operationId: users_logout_create
+      summary: Logout user
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Logout'
+            examples:
+              Logout:
+                value:
+                  refresh: your-refresh-token
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Logout'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+          description: ''
+        '400':
+          description: Token xato yoki eskirgan.
+        '401':
+          description: Autentifikatsiya talab qilinadi.
+  /api/users/register/:
+    post:
+      operationId: users_register_create
+      summary: Register user
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+            examples:
+              RegisterWithEmail:
+                value:
+                  full_name: Ali Valiyev
+                  email_or_phone: ali@example.com
+                  password: StrongPass123
+                  password_confirm: StrongPass123
+                summary: Register with email
+              RegisterWithPhone:
+                value:
+                  full_name: Ali Valiyev
+                  email_or_phone: '+998901234567'
+                  password: StrongPass123
+                  password_confirm: StrongPass123
+                summary: Register with phone
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+          description: ''
+        '400':
+          description: Validation xatolari.
+components:
+  schemas:
+    AuthTokens:
+      type: object
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+      required:
+      - access
+      - refresh
+    Login:
+      type: object
+      properties:
+        email_or_phone:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email_or_phone
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserPublic'
+        tokens:
+          $ref: '#/components/schemas/AuthTokens'
+      required:
+      - message
+      - tokens
+      - user
+    Logout:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    LogoutResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    Register:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+        email_or_phone:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        password_confirm:
+          type: string
+          writeOnly: true
+      required:
+      - email_or_phone
+      - full_name
+      - id
+      - password
+      - password_confirm
+    RegisterResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserPublic'
+        tokens:
+          $ref: '#/components/schemas/AuthTokens'
+      required:
+      - message
+      - tokens
+      - user
+    UserPublic:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          nullable: true
+          maxLength: 254
+        phone:
+          type: string
+          nullable: true
+          pattern: ^\+?\d{9,15}$
+          maxLength: 16
+      required:
+      - id
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

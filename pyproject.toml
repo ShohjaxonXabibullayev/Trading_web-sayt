@@ -1,0 +1,62 @@
+[tool.black]
+line-length = 100
+target-version = ["py314"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | venv
+  | venv1
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+exclude = [
+  "venv",
+  "venv1",
+  ".venv",
+  ".git",
+  ".mypy_cache",
+  ".pytest_cache",
+  "build",
+  "dist",
+  ".cursor",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+  "Trading_web_sayt",
+  "common",
+  "core",
+  "users",
+  "competitions",
+  "payments",
+  "trading",
+  "leaderboard",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*" = ["F401"]
+"Trading_web_sayt/settings/dev.py" = ["F403", "F405"]
+"Trading_web_sayt/settings/prod.py" = ["F403", "F405"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "Trading_web_sayt.settings.dev"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "-ra"
+
